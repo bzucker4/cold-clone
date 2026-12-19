@@ -1,0 +1,12 @@
+{
+  "name": "cold-clone",
+  "version": "0.1.1",
+  "description": "Test a README against a fresh local Git clone with Claude Code. Review setup steps before running them, identify the first failure by line number and verify a proposed fix in a second clone.",
+  "author": {
+    "name": "Atlas Creative",
+    "email": "atlascreative95@gmail.com"
+  },
+  "homepage": "https://github.com/bzucker4/cold-clone",
+  "repository": "https://github.com/bzucker4/cold-clone",
+  "license": "MIT"
+}
