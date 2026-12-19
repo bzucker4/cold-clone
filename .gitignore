@@ -1,0 +1,4 @@
+__pycache__/
+.pytest_cache/
+.DS_Store
+cold-clone-report.md

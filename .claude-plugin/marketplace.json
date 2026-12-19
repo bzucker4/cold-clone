@@ -1,0 +1,8 @@
+{
+  "name": "atlas-creative-cold-clone",
+  "owner": { "name": "Atlas Creative", "email": "atlascreative95@gmail.com" },
+  "metadata": { "description": "Cold Clone, a README tester by Atlas Creative." },
+  "plugins": [
+    { "name": "cold-clone", "source": "./", "description": "Find out if your README works for a stranger, then fix it and prove it." }
+  ]
+}

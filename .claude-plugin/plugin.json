@@ -1,0 +1,15 @@
+{
+  "name": "cold-clone",
+  "displayName": "Cold Clone",
+  "version": "0.1.0",
+  "description": "Find out if your README works for a stranger. Clones your repo fresh, runs your own install and quickstart steps, shows the line where it breaks, then fixes it and proves the fix on a second clean clone.",
+  "author": { "name": "Atlas Creative", "email": "atlascreative95@gmail.com", "url": "https://github.com/bzucker4" },
+  "homepage": "https://github.com/bzucker4/cold-clone",
+  "repository": "https://github.com/bzucker4/cold-clone",
+  "license": "MIT",
+  "keywords": ["readme", "documentation", "quickstart", "onboarding", "open source", "testing"],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/bzucker4/cold-clone#readme",
+  "supportUrl": "https://github.com/bzucker4/cold-clone/issues",
+  "privacyPolicyUrl": "https://github.com/bzucker4/cold-clone/blob/main/PRIVACY.md"
+}
