@@ -1,5 +1,5 @@
 # Cold Clone directory edition privacy
 
-Atlas Creative receives no repository contents, usage data or reports through this skill. It has no backend, analytics or account system. Claude processes conversation content, repository excerpts and tool results under your Anthropic settings and terms. Temporary local copies may remain after interrupted runs. Approved project commands may contact dependency providers. Review the plan before authorizing them. Avoid including secrets in reports.
+The skill reviews supplied README text and relevant project files, which may incidentally include names and email addresses. It has no backend, telemetry, storage, executable helper or external connectors. It sends nothing to Atlas Creative or other external services. Claude processes the conversation and file excerpts under your Anthropic settings and terms. Avoid supplying secrets or personal information.
 
-Contact atlascreative95@gmail.com for privacy questions.
+Privacy contact: atlascreative95@gmail.com

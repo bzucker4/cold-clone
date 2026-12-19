@@ -1,9 +1,7 @@
-# Cold Clone
+# Cold Clone · README review
 
-Check a trusted local project's setup guide with Claude Code. Ask “Test this README from a clean clone. Show me the plan first.”
+Ask Claude to “Review this README for the first place a newcomer could get stuck and give me a manual verification plan.”
 
-Review the proposed steps and network access. With your approval and an isolated environment, Claude follows the guide until the first failure, then reports the line, error and suggested fix. Ask it to verify the correction in a second clone. Without isolated execution, you'll get a static review with untested steps marked.
-
-This directory edition uses Claude Code's built-in tools. It includes no Python runner, automatic badge or hosted service. It requires Git and a local checkout for execution. A fresh clone does not protect your computer from untrusted code.
+The directory edition compares the guide with project files, explains likely blockers by line number and suggests small documentation edits. It never runs commands, writes files, clones repositories or verifies runtime success. The separate GitHub edition includes a Python runner.
 
 [Privacy](https://github.com/bzucker4/cold-clone/blob/main/directory/PRIVACY.md) · [Support](https://github.com/bzucker4/cold-clone/issues)

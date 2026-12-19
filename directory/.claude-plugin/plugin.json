@@ -1,7 +1,7 @@
 {
   "name": "cold-clone",
-  "version": "0.1.1",
-  "description": "Test a README against a fresh local Git clone with Claude Code. Review setup steps before running them, identify the first failure by line number and verify a proposed fix in a second clone.",
+  "version": "0.1.2",
+  "description": "Review a README from a newcomer’s perspective. Trace setup steps against project files, flag missing prerequisites by line number and produce a manual clean-clone test plan. Read-only review, no command execution.",
   "author": {
     "name": "Atlas Creative",
     "email": "atlascreative95@gmail.com"
