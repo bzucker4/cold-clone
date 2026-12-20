@@ -103,13 +103,30 @@ def git_text(*args, cwd=None):
 
 # ---------- README parsing ----------
 
+HEREDOC = re.compile(r"(?<!<)<<(-?)\s*(?:\"([^\"]+)\"|'([^']+)'|\\?([A-Za-z_]\w*))")
+
+
+def heredoc_unfinished(text):
+    waiting = []
+    for line in text.split("\n"):
+        if waiting:
+            word, tabs = waiting[0]
+            if (line.lstrip("\t") if tabs else line) == word:
+                waiting.pop(0)
+            continue
+        for m in HEREDOC.finditer(line):
+            waiting.append((m.group(2) or m.group(3) or m.group(4), m.group(1) == "-"))
+    return bool(waiting)
+
+
 def bash_state(text):
     """'ok', 'open' (needs more lines) or 'bad'."""
     p = subprocess.run(["bash", "-n"], input=text + "\n", capture_output=True, text=True, errors="replace")
     if "here-document" in p.stderr:
         return "open"
     if p.returncode == 0:
-        return "open" if text.rstrip().endswith("\\") else "ok"
+        # Older bash (the 3.2 that ships with macOS) says nothing about an unfinished here-document.
+        return "open" if text.rstrip().endswith("\\") or heredoc_unfinished(text) else "ok"
     return "open" if re.search(r"unexpected (end of file|EOF)", p.stderr) else "bad"
 
 
