@@ -201,3 +201,30 @@ def test_python_packages_on_this_machine_do_not_leak_in(make):
 def test_empty_project_starts_outside_the_clone(make):
     r = run(plan(make(block("test ! -e README.md && test -z \"$(ls)\""))), "1", "--empty-project")
     assert r["verdict"] == "works" and r["started_in"] == "an empty project"
+
+
+def test_wrong_capitalization_is_not_hidden_by_a_case_insensitive_filesystem(make, monkeypatch):
+    # The default macOS filesystem finds Scripts/Go.sh when the repo has scripts/go.sh. A stranger on Linux would not.
+    repo = make(block("bash Scripts/Go.sh") + "\n[guide](Docs/Guide.md)\n", {"scripts/go.sh": "", "docs/guide.md": ""})
+
+    def case_blind_exists(self):
+        here = Path("/")
+        for part in self.parts[1:]:
+            try:
+                found = [n for n in os.listdir(here) if n.lower() == part.lower()]
+            except OSError:
+                return False
+            if not found:
+                return False
+            here = here / found[0]
+        return True
+
+    monkeypatch.setattr(Path, "exists", case_blind_exists)
+    assert (repo / "Scripts/Go.sh").exists()  # the emulated filesystem is fooled, as macOS would be
+    commands, prose = cc.parse_readme((repo / "README.md").read_text())
+    steps = [{"id": i, "kind": k, "why": w, **c}
+             for i, c in enumerate(commands, 1) for k, w in [cc.classify(c["command"], c["valid"], "demo")]]
+    found = " | ".join(x["message"] for x in cc.static_checks(steps, prose, "README.md", repo, None, None))
+    assert "`Scripts/Go.sh` is spelled `scripts/go.sh`" in found, found
+    assert "Docs/Guide.md" in found, found
+

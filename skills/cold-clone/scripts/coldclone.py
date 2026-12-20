@@ -223,6 +223,30 @@ def classify(cmd, valid, name):
 
 # ---------- static checks ----------
 
+def exists_exact(root, rel):
+    """Like (root / rel).exists(), but a name with the wrong capitalization does not count.
+
+    The default macOS and Windows filesystems find Scripts/Go.sh when the repo has scripts/go.sh.
+    Linux does not, and neither does GitHub, so a stranger on those would not find it either.
+    """
+    if os.path.isabs(rel):
+        return Path(rel).exists()
+    here = Path(root)
+    for part in Path(rel).parts:
+        if part == ".":
+            continue
+        if part == "..":
+            here = here.parent
+            continue
+        try:
+            if part not in os.listdir(here):
+                return False
+        except OSError:
+            return False
+        here = here / part
+    return True
+
+
 def static_checks(steps, prose, readme_rel, repo, source, origin):
     problems = []
 
@@ -248,11 +272,14 @@ def static_checks(steps, prose, readme_rel, repo, source, origin):
 
     def missing(path):
         path = re.sub(r"^\./", "", path)
-        if (repo / path).exists() or any(t == path or t.endswith("/" + path) or ("/" + path + "/") in ("/" + t)
+        if exists_exact(repo, path) or any(t == path or t.endswith("/" + path) or ("/" + path + "/") in ("/" + t)
                                          for t in tracked):
             return None
         if path in created or any(path.startswith(c.rstrip("/") + "/") for c in created):
             return None
+        spelled = {t.lower(): t for t in tracked}.get(path.lower())
+        if spelled:
+            return f"`{path}` is spelled `{spelled}` in the repo, and capitalization matters on Linux"
         if source and (source / path).exists():
             return f"`{path}` exists on your machine but is not in the commit, so a stranger will not have it"
         return f"`{path}` does not exist in the repo"
@@ -301,7 +328,7 @@ def static_checks(steps, prose, readme_rel, repo, source, origin):
                 continue
             path = urllib.request.unquote(re.split(r"[?#]", link)[0])
             target = (repo / path.lstrip("/")) if path.startswith("/") else (base / path)
-            if path and not path.startswith("../../") and not target.exists():
+            if path and not path.startswith("../../") and not exists_exact(repo, os.path.relpath(target, repo)):
                 add("warning", no, f"link to `{link}` goes nowhere in the repo")
     return problems
 
