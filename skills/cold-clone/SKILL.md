@@ -34,7 +34,7 @@ Pick the path one new user would take, in README order:
 - Include a `clone` step and the `cd` after it when the README has them.
 - When the README offers alternatives (npm or yarn or pnpm), pick the first one listed.
 - Leave out steps that only a maintainer does, such as releasing, and lines that only illustrate syntax with a made-up program.
-- A library's README often has two paths: installing the package into the user's own project, and working on the repo. Test them as separate runs. For the first, add `--empty-project` so it starts in an empty folder. This tests the published package, not the local code, so say that.
+- A library's README often has two paths: installing the package into the user's own project, and working on the repo. Test them as separate runs. For the first, add `--empty-project` to the `run` command in step 4 (not to `plan`, which rejects it) so it starts in an empty folder. This tests the published package, not the local code, so say that.
 - Keep a step even if you expect it to fail. Finding that is the point.
 
 ## 3. Get approval
