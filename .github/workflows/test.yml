@@ -21,10 +21,10 @@ jobs:
             os: macos-latest
             python: /usr/bin/python3
             path: /bin:/usr/bin
-          - name: macOS (Homebrew Python)
+          - name: macOS (the runner's own Python)
             os: macos-latest
             python: python3
-            path: /bin:/usr/bin
+            path: /bin
           - name: Linux
             os: ubuntu-latest
             python: python3
