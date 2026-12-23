@@ -1,0 +1,51 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Apple's own bash 3.2 and Python 3.9, on a case-insensitive disk: what a stock Mac has.
+          - name: macOS (Apple bash and Python)
+            os: macos-latest
+            python: /usr/bin/python3
+            path: /bin:/usr/bin
+          - name: macOS (Homebrew Python)
+            os: macos-latest
+            python: python3
+            path: /bin:/usr/bin
+          - name: Linux
+            os: ubuntu-latest
+            python: python3
+            path: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show the environment
+        run: |
+          export PATH="${{ matrix.path }}${{ matrix.path && ':' || '' }}$PATH"
+          uname -a
+          bash -c 'echo "bash $BASH_VERSION from $(command -v bash)"'
+          "${{ matrix.python }}" --version
+          git --version
+
+      - name: Install pytest
+        run: |
+          "${{ matrix.python }}" -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pytest
+
+      - name: Run the tests
+        run: |
+          export PATH="${{ matrix.path }}${{ matrix.path && ':' || '' }}$PATH"
+          "$RUNNER_TEMP/venv/bin/python" -m pytest tests -v
