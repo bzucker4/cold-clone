@@ -49,3 +49,19 @@ jobs:
         run: |
           export PATH="${{ matrix.path }}${{ matrix.path && ':' || '' }}$PATH"
           "$RUNNER_TEMP/venv/bin/python" -m pytest tests -v
+
+      - name: Wrong capitalization is caught on a case-insensitive disk
+        if: runner.os == 'macOS'
+        run: |
+          export PATH="${{ matrix.path }}:$PATH"
+          d="$RUNNER_TEMP/case"
+          mkdir -p "$d/scripts" && cd "$d"
+          touch probe && [ -e PROBE ] || { echo "this disk is case-sensitive, so the check proves nothing"; exit 1; }
+          git init -q
+          echo 'echo hi' > scripts/go.sh
+          printf '# X\n\n```bash\nbash Scripts/go.sh\n```\n' > README.md
+          git add scripts README.md
+          git -c user.name=t -c user.email=t@t commit -qm i
+          out=$("${{ matrix.python }}" "$GITHUB_WORKSPACE/skills/cold-clone/scripts/coldclone.py" plan .)
+          echo "$out"
+          echo "$out" | grep -q 'is spelled `scripts/go.sh`'
