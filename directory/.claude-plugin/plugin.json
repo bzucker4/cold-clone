@@ -1,6 +1,6 @@
 {
   "name": "cold-clone",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Review a README from a newcomer’s perspective. Trace setup steps against project files, flag missing prerequisites by line number and produce a manual clean-clone test plan. Read-only review, no command execution.",
   "author": {
     "name": "Atlas Creative",
