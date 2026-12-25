@@ -228,3 +228,12 @@ def test_wrong_capitalization_is_not_hidden_by_a_case_insensitive_filesystem(mak
     assert "`Scripts/Go.sh` is spelled `scripts/go.sh`" in found, found
     assert "Docs/Guide.md" in found, found
 
+
+
+def test_a_file_the_readme_creates_with_an_output_flag_is_not_reported_missing(make):
+    repo = make(block("git clone https://github.com/acme/demo.git", "cd demo",
+                      "tool admin create --output-file ./authority.txt", "cat ./authority.txt",
+                      "tool use --out ./token", "cat ./token", "rm ./authority.txt ./token"))
+    assert plan(repo)["problems"] == []
+    repo2 = make(block("git clone https://github.com/acme/demo.git", "cd demo", "cat ./authority.txt"), name="demo2")
+    assert "authority.txt` does not exist" in messages(plan(repo2))

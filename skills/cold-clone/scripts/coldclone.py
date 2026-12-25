@@ -300,6 +300,10 @@ def static_checks(steps, prose, readme_rel, repo, source, origin):
             add("warning", line, f"README uses {m.group(1)} but the lockfile is for {'/'.join(sorted(locks))}")
         if s["why"] == "has a placeholder to fill in" or not s["valid"]:
             continue
+        for m in re.finditer(r"\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+([\w./-]+)|\b(?:mkdir|touch)\s+(?:-\w+\s+)*([\w./-]+)"
+                             r"|>\s*([\w./-]+)|-m\s+venv\s+([\w./-]+)"
+                             r"|(?:--out(?:put)?(?:-?file)?|-o)(?:\s+|=)([\w./-]+)", cmd):
+            created.add(re.sub(r"^\./", "", next(g for g in m.groups() if g)))
         refs = re.findall(r"(?:^|[\s;&|])(\./[\w./-]*\w)", cmd)
         refs += re.findall(r"\b(?:python3?|node|bash|sh|source|ruby|php)\s+([\w./-]+\.\w+)", cmd)
         refs += re.findall(r"\s-r\s+([\w./-]+\.txt)", cmd)
@@ -312,9 +316,6 @@ def static_checks(steps, prose, readme_rel, repo, source, origin):
             why = missing(ref)
             if why:
                 add("broken", line, why)
-        for m in re.finditer(r"\b(?:cp|mv)\s+(?:-\w+\s+)*\S+\s+([\w./-]+)|\b(?:mkdir|touch)\s+(?:-\w+\s+)*([\w./-]+)"
-                             r"|>\s*([\w./-]+)|-m\s+venv\s+([\w./-]+)", cmd):
-            created.add(re.sub(r"^\./", "", next(g for g in m.groups() if g)))
         for part in re.split(r"&&|\|\||[;|\n]", cmd):
             tool = (part.split() or [""])[0]
             if tool in WORTH_NAMING and tool not in named and not re.search(WORTH_NAMING[tool], prose_text):
