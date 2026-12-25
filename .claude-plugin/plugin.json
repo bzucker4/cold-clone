@@ -1,7 +1,7 @@
 {
   "name": "cold-clone",
   "displayName": "Cold Clone",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Find out if your README works for a stranger. Clones your repo fresh, runs your own install and quickstart steps, shows the line where it breaks, then fixes it and proves the fix on a second clean clone.",
   "author": { "name": "Atlas Creative", "email": "atlascreative95@gmail.com", "url": "https://github.com/bzucker4" },
   "homepage": "https://github.com/bzucker4/cold-clone",
