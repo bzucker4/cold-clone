@@ -102,4 +102,6 @@ Also by Atlas Creative:
 
 - [Agent Audit](https://github.com/bzucker4/agent-audit): security check for Claude plugins, skills and MCP servers
 - [Seller Ops](https://github.com/bzucker4/seller-ops): listings, sales summaries and launch kits for digital product sellers
+- [Asked Twice](https://github.com/bzucker4/asked-twice): find the questions people keep opening issues about
+- [Spare Key](https://github.com/bzucker4/spare-key): write down how your project gets released, so you're not the only one who can
 - [Starter kits and templates](https://atlascreative0.gumroad.com)
