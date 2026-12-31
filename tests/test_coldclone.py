@@ -237,3 +237,22 @@ def test_a_file_the_readme_creates_with_an_output_flag_is_not_reported_missing(m
     assert plan(repo)["problems"] == []
     repo2 = make(block("git clone https://github.com/acme/demo.git", "cd demo", "cat ./authority.txt"), name="demo2")
     assert "authority.txt` does not exist" in messages(plan(repo2))
+
+
+def test_a_command_that_serves_a_page_is_a_server_even_when_its_name_is_not_known(make):
+    code = ("import http.server\ns=http.server.HTTPServer(('127.0.0.1',0),http.server.SimpleHTTPRequestHandler)\n"
+            "print(f'Listening on http://127.0.0.1:{s.server_port}',flush=True)\nopen('port','w').write(str(s.server_port))\n"
+            "s.serve_forever()\n")
+    p = plan(make(block("python3 s.py"), {"s.py": code}))
+    assert p["steps"][0]["kind"] == "run"
+    r = run(p, "1", "--timeout", "60")
+    assert r["verdict"] == "works" and "answered with 200" in r["results"][0]["detail"], r
+    assert r["results"][0]["seconds"] < 30
+    port = (Path(p["workdir"]) / "src/demo/port").read_text()
+    assert cc.probe(f"http://127.0.0.1:{port}") is None
+
+
+def test_a_command_that_prints_an_address_but_never_exits_or_answers_still_fails(make):
+    p = plan(make(block("python3 s.py"), {"s.py": "import time\nprint('see http://127.0.0.1:9',flush=True)\ntime.sleep(60)\n"}))
+    r = run(p, "1", "--timeout", "3")
+    assert r["verdict"] == "breaks" and "still running after 3 seconds" in r["results"][0]["detail"], r

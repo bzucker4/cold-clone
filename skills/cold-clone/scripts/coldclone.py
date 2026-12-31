@@ -504,6 +504,16 @@ def probe(url):
         return None
 
 
+def local_address(log):
+    """The first local web address the command printed, and what it answers with -> (url, code) or (None, None)."""
+    text = re.sub(r"\x1b\[[0-9;]*m", "", log.read_text(errors="replace"))
+    m = re.search(r"https?://(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\])(?::\d+)?[^\s\"'`)]*", text)
+    if not m:
+        return None, None
+    url = re.sub(r"0\.0\.0\.0|\[::\]", "127.0.0.1", m.group(0)).rstrip(".,")
+    return url, probe(url)
+
+
 def watch_server(proc, log, wait):
     """-> (status, detail)"""
     end, code, url = time.time() + wait, None, None
@@ -512,11 +522,9 @@ def watch_server(proc, log, wait):
             if proc.returncode:
                 return "failed", f"exited with code {proc.returncode}"
             return "passed", "finished on its own"
-        text = re.sub(r"\x1b\[[0-9;]*m", "", log.read_text(errors="replace"))
-        m = re.search(r"https?://(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1?\])(?::\d+)?[^\s\"'`)]*", text)
-        if m:
-            url = re.sub(r"0\.0\.0\.0|\[::\]", "127.0.0.1", m.group(0)).rstrip(".,")
-            code = probe(url)
+        found, answer = local_address(log)
+        if found:
+            url, code = found, answer
             if code and code < 500:
                 return "passed", f"{url} answered with {code}"
         time.sleep(0.5)
@@ -525,6 +533,21 @@ def watch_server(proc, log, wait):
     if url:
         return "failed", f"printed {url} but nothing answered there within {wait} seconds"
     return "passed", f"still running after {wait} seconds, no web address printed"
+
+
+def wait_for_step(proc, log, timeout):
+    """Wait for an ordinary step. A command that never exits but is serving a page is a server, not a hang."""
+    end = time.time() + timeout
+    while time.time() < end:
+        try:
+            code = proc.wait(1)
+            return ("passed", "") if code == 0 else ("failed", f"exited with code {code}")
+        except subprocess.TimeoutExpired:
+            url, code = local_address(log)
+            if code and code < 500:
+                return "passed", f"{url} answered with {code} (it keeps running, so it is a server)"
+    stop_group(proc)
+    return "failed", f"still running after {timeout} seconds"
 
 
 def stop_group(proc):
@@ -593,12 +616,7 @@ def cmd_run(a):
             if s["kind"] == "server":
                 status, detail = watch_server(proc, log, a.server_wait)
             else:
-                try:
-                    code = proc.wait(a.timeout)
-                    status, detail = ("passed", "") if code == 0 else ("failed", f"exited with code {code}")
-                except subprocess.TimeoutExpired:
-                    stop_group(proc)
-                    status, detail = "failed", f"still running after {a.timeout} seconds"
+                status, detail = wait_for_step(proc, log, a.timeout)
             text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", log.read_text(errors="replace"))
             text = text.replace(str(work / "src"), "").replace(str(work / "home"), "~")
             results.append({**s, "status": status, "detail": detail, "seconds": round(time.time() - began, 1),
